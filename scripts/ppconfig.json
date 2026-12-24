@@ -156,14 +156,14 @@
         }
     },
     "ios": {
-        "name": "Grok",
-        "showName": "Grok",
-        "version": "1.4.0",
-        "webUrl": "https://grok.com/",
-        "id": "com.zorrocell.grok.webapp",
+        "name": "Claude",
+        "showName": "Claude",
+        "version": "1.0.0",
+        "webUrl": "https://claude.ai/",
+        "id": "com.zorrocell.claude.webapp",
         "icon": "./app-icon.png",
-        "desc": "Personal iOS wrapper for the Grok website.",
-        "pubBody": "Immersive Grok wrapper with a state-preserving OAuth authorization window for iOS 16.6 and TrollStore.",
+        "desc": "Personal iOS wrapper for the Claude website.",
+        "pubBody": "Immersive Claude wrapper with Mobile Safari identity, Cloudflare check support and OAuth popup handling for iOS 16.6 and TrollStore.",
         "isHtml": false,
         "debug": false,
         "safeArea": "safe"
