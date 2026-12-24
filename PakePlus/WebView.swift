@@ -39,19 +39,13 @@ struct WebView: UIViewRepresentable {
 
         let viewportScript = WKUserScript(
             source: """
-                (() => {
-                    var meta = document.querySelector('meta[name=viewport]');
-                    if (!meta) {
-                        meta = document.createElement('meta');
-                        meta.name = 'viewport';
-                        document.head.appendChild(meta);
-                    }
-                    var content = meta.content || 'width=device-width, initial-scale=1.0';
-                    if (content.indexOf('viewport-fit') === -1) content += ', viewport-fit=cover';
-                    if (content.indexOf('maximum-scale') === -1) content += ', maximum-scale=1.0';
-                    if (content.indexOf('user-scalable') === -1) content += ', user-scalable=no';
-                    meta.content = content;
-                })();
+                var meta = document.querySelector('meta[name=viewport]');
+                if (!meta) {
+                    meta = document.createElement('meta');
+                    meta.name = 'viewport';
+                    document.head.appendChild(meta);
+                }
+                meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
             """,
             injectionTime: .atDocumentEnd,
             forMainFrameOnly: true
