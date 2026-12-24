@@ -43,18 +43,99 @@ struct WebView: UIViewRepresentable {
 
         let viewportScript = WKUserScript(
             source: """
-                var meta = document.querySelector('meta[name=viewport]');
-                if (!meta) {
-                    meta = document.createElement('meta');
-                    meta.name = 'viewport';
-                    document.head.appendChild(meta);
-                }
-                meta.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                (() => {
+                    var meta = document.querySelector('meta[name=viewport]');
+                    if (!meta) {
+                        meta = document.createElement('meta');
+                        meta.name = 'viewport';
+                        document.head.appendChild(meta);
+                    }
+                    var content = meta.content || 'width=device-width, initial-scale=1.0';
+                    if (content.indexOf('viewport-fit') === -1) content += ', viewport-fit=cover';
+                    if (content.indexOf('maximum-scale') === -1) content += ', maximum-scale=1.0';
+                    if (content.indexOf('user-scalable') === -1) content += ', user-scalable=no';
+                    meta.content = content;
+                })();
             """,
             injectionTime: .atDocumentEnd,
             forMainFrameOnly: true
         )
         configuration.userContentController.addUserScript(viewportScript)
+
+        // Let the page background fill the whole screen while the page content
+        // stays inside the safe area (Hermes v1.0.3 + v1.0.16 pattern).
+        let safeAreaScript = WKUserScript(
+            source: """
+                (() => {
+                    const STYLE_ID = 'pp-claude-safe-area';
+                    const ensureStyle = () => {
+                        if (document.getElementById(STYLE_ID)) return;
+                        const style = document.createElement('style');
+                        style.id = STYLE_ID;
+                        style.textContent = `
+                            html, body { height: 100% !important; }
+                            html { background-color: var(--pp-page-bg, #191919) !important; }
+                            body {
+                                min-height: 0 !important;
+                                box-sizing: border-box !important;
+                                padding-top: max(8px, calc(env(safe-area-inset-top, 0px) - 16px)) !important;
+                                padding-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px)) !important;
+                                background-color: var(--pp-page-bg, #191919) !important;
+                            }
+                            .h-screen, .h-dvh { height: 100% !important; }
+                            .min-h-screen, .min-h-dvh { min-height: 100% !important; }
+                        `;
+                        (document.head || document.documentElement).appendChild(style);
+                    };
+
+                    const applyComposer = () => {
+                        try {
+                            const input = document.querySelector('[data-testid="chat-input"], div.ProseMirror[contenteditable="true"], [contenteditable="true"], textarea');
+                            if (!input) return;
+                            let el = input;
+                            let target = null;
+                            while (el && el !== document.body) {
+                                const rect = el.getBoundingClientRect();
+                                if (rect.height > window.innerHeight * 0.75) break;
+                                target = el;
+                                el = el.parentElement;
+                            }
+                            if (target) target.style.setProperty('padding-bottom', '0px', 'important');
+                        } catch (_) {}
+                    };
+
+                    const run = () => {
+                        try {
+                            const bg = getComputedStyle(document.body).backgroundColor;
+                            if (bg && bg !== 'rgba(0, 0, 0, 0)') document.documentElement.style.setProperty('--pp-page-bg', bg);
+                        } catch (_) {}
+                        ensureStyle();
+                        applyComposer();
+                    };
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', run, { once: true });
+                    } else {
+                        run();
+                    }
+                    setTimeout(run, 800);
+                    setTimeout(run, 2500);
+
+                    let scheduled = false;
+                    const schedule = () => {
+                        if (scheduled) return;
+                        scheduled = true;
+                        setTimeout(() => { scheduled = false; ensureStyle(); applyComposer(); }, 300);
+                    };
+                    try {
+                        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+                    } catch (_) {}
+                })();
+            """,
+            injectionTime: .atDocumentEnd,
+            forMainFrameOnly: true
+        )
+        configuration.userContentController.addUserScript(safeAreaScript)
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator

@@ -30,7 +30,8 @@ struct ContentView: View {
                     isWebLoaded = true
                 }
             )
-            .ignoresSafeArea(edges: [.bottom])
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(.container, edges: .all)
             .allowsHitTesting(isWebLoaded)
             
             // loading screen
@@ -42,6 +43,7 @@ struct ContentView: View {
                     .transition(.opacity)
             }
         }
+        .ignoresSafeArea(.container, edges: .all)
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .statusBarHidden(fullScreen)
