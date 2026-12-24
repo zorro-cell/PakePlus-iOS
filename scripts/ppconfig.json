@@ -158,12 +158,12 @@
     "ios": {
         "name": "Claude",
         "showName": "Claude",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "webUrl": "https://claude.ai/",
         "id": "com.zorrocell.claude.webapp",
         "icon": "./app-icon.png",
         "desc": "Personal iOS wrapper for the Claude website.",
-        "pubBody": "Immersive Claude wrapper with full-screen safe-area layout, Mobile Safari identity, Cloudflare check support and OAuth popup handling for iOS 16.6 and TrollStore.",
+        "pubBody": "Immersive Claude wrapper with fixed header/composer and edge-to-edge safe-area layout, Mobile Safari identity, Cloudflare check support and OAuth popup handling for iOS 16.6 and TrollStore.",
         "isHtml": false,
         "debug": false,
         "safeArea": "safe"
