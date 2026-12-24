@@ -2,7 +2,23 @@ import SwiftUI
 import UIKit
 import WebKit
 
-private let grokSafariUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1"
+private let geminiSafariUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Mobile/15E148 Safari/604.1"
+
+private func isGeminiHost(_ host: String) -> Bool {
+    host == "gemini.google.com"
+}
+
+private func isGoogleAuthURL(_ url: URL) -> Bool {
+    guard let host = url.host?.lowercased() else { return true }
+    if host == "accounts.google.com" || host == "accounts.youtube.com" || host == "myaccount.google.com" {
+        return true
+    }
+    if host == "google.com" || host == "www.google.com" {
+        let path = url.path.lowercased()
+        return path.contains("accounts") || path.contains("oauth") || path.contains("signin")
+    }
+    return false
+}
 
 struct WebView: UIViewRepresentable {
     let webUrl: URL
@@ -44,10 +60,9 @@ struct WebView: UIViewRepresentable {
         webView.backgroundColor = .black
         webView.scrollView.backgroundColor = .black
 
-        // xAI's current native app and account service require a newer iOS
-        // browser environment. Present a supported Mobile Safari identity while
-        // retaining the immersive web container needed on the iOS 16.6 device.
-        webView.customUserAgent = grokSafariUserAgent
+        // Match Mobile Safari on the iOS 16.6 device so Google sign-in treats
+        // the embedded web view as a supported browser.
+        webView.customUserAgent = geminiSafariUserAgent
 
         if #available(iOS 16.4, *) {
             webView.isInspectable = debug
@@ -80,26 +95,41 @@ final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        guard navigationAction.targetFrame == nil else { return nil }
+        guard navigationAction.targetFrame == nil,
+              let url = navigationAction.request.url else { return nil }
+        let host = url.host?.lowercased() ?? ""
 
-        // OAuth relies on a real auxiliary browsing context and window.opener.
-        // Returning a WebKit-created child preserves that relationship, the
-        // shared data store, redirect state, and the window.close callback.
-        authenticationWebView?.removeFromSuperview()
+        // Same-site links stay in the main web view.
+        if isGeminiHost(host) {
+            webView.load(URLRequest(url: url))
+            return nil
+        }
 
-        let popup = WKWebView(frame: webView.bounds, configuration: configuration)
-        popup.navigationDelegate = self
-        popup.uiDelegate = self
-        popup.customUserAgent = grokSafariUserAgent
-        popup.allowsBackForwardNavigationGestures = true
-        popup.isOpaque = true
-        popup.backgroundColor = .black
-        popup.scrollView.backgroundColor = .black
-        popup.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        // Google sign-in relies on a real auxiliary browsing context and
+        // window.opener. Returning a WebKit-created child preserves that
+        // relationship, the shared data store, redirect state, and window.close.
+        if host.isEmpty || isGoogleAuthURL(url) {
+            authenticationWebView?.removeFromSuperview()
 
-        webView.addSubview(popup)
-        authenticationWebView = popup
-        return popup
+            let popup = WKWebView(frame: webView.bounds, configuration: configuration)
+            popup.navigationDelegate = self
+            popup.uiDelegate = self
+            popup.customUserAgent = geminiSafariUserAgent
+            popup.allowsBackForwardNavigationGestures = true
+            popup.isOpaque = true
+            popup.backgroundColor = .black
+            popup.scrollView.backgroundColor = .black
+            popup.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+
+            webView.addSubview(popup)
+            authenticationWebView = popup
+            return popup
+        }
+
+        // Ordinary external links open in Safari rather than trapping the user
+        // inside a popup that has no close button.
+        UIApplication.shared.open(url)
+        return nil
     }
 
     func webViewDidClose(_ webView: WKWebView) {

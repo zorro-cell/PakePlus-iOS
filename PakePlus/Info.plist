@@ -26,8 +26,8 @@
 	<key>USERAGENT</key>
 	<string></string>
 	<key>WEBURL</key>
-	<string>https://grok.com/</string>
+	<string>https://gemini.google.com/app</string>
 	<key>CFBundleDisplayName</key>
-	<string>Grok</string>
+	<string>Gemini</string>
 </dict>
 </plist>

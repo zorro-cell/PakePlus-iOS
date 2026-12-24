@@ -156,14 +156,14 @@
         }
     },
     "ios": {
-        "name": "Grok",
-        "showName": "Grok",
-        "version": "1.4.0",
-        "webUrl": "https://grok.com/",
-        "id": "com.zorrocell.grok.webapp",
+        "name": "Gemini",
+        "showName": "Gemini",
+        "version": "1.0.0",
+        "webUrl": "https://gemini.google.com/app",
+        "id": "com.zorrocell.gemini.webapp",
         "icon": "./app-icon.png",
-        "desc": "Personal iOS wrapper for the Grok website.",
-        "pubBody": "Immersive Grok wrapper with a state-preserving OAuth authorization window for iOS 16.6 and TrollStore.",
+        "desc": "Personal iOS wrapper for the Gemini website.",
+        "pubBody": "Immersive Gemini wrapper with Mobile Safari identity and Google sign-in popup handling for iOS 16.6 and TrollStore.",
         "isHtml": false,
         "debug": false,
         "safeArea": "safe"
