@@ -42,7 +42,7 @@ struct ContentView: View {
                     .transition(.opacity)
             }
         }
-        .background(Color(red: 25.0 / 255.0, green: 25.0 / 255.0, blue: 25.0 / 255.0).ignoresSafeArea())
+        .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .statusBarHidden(fullScreen)
         .onAppear {
