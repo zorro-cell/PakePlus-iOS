@@ -61,8 +61,8 @@ struct WebView: UIViewRepresentable {
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.isOpaque = true
-        webView.backgroundColor = .black
-        webView.scrollView.backgroundColor = .black
+        webView.backgroundColor = UIColor(red: 25.0 / 255.0, green: 25.0 / 255.0, blue: 25.0 / 255.0, alpha: 1)
+        webView.scrollView.backgroundColor = UIColor(red: 25.0 / 255.0, green: 25.0 / 255.0, blue: 25.0 / 255.0, alpha: 1)
 
         // Match Mobile Safari on the iOS 16.6 device so Google/Apple sign-in
         // and the Cloudflare check treat the embedded web view as a browser.
@@ -121,8 +121,8 @@ final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
             popup.customUserAgent = claudeSafariUserAgent
             popup.allowsBackForwardNavigationGestures = true
             popup.isOpaque = true
-            popup.backgroundColor = .black
-            popup.scrollView.backgroundColor = .black
+            popup.backgroundColor = UIColor(red: 25.0 / 255.0, green: 25.0 / 255.0, blue: 25.0 / 255.0, alpha: 1)
+            popup.scrollView.backgroundColor = UIColor(red: 25.0 / 255.0, green: 25.0 / 255.0, blue: 25.0 / 255.0, alpha: 1)
             popup.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 
             webView.addSubview(popup)
