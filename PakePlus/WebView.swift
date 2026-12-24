@@ -58,26 +58,11 @@ struct WebView: UIViewRepresentable {
         )
         configuration.userContentController.addUserScript(viewportScript)
 
-        // Small layout fixes on top of Gemini's own page: lower the composer
-        // near the home indicator and keep body text off the screen edges.
+        // Lower the composer near the home indicator (Gemini's own bottom
+        // spacing leaves ~46pt of black below it).
         let layoutScript = WKUserScript(
             source: """
                 (() => {
-                    const STYLE_ID = 'pp-gemini-layout';
-                    const ensureStyle = () => {
-                        if (document.getElementById(STYLE_ID)) return;
-                        const style = document.createElement('style');
-                        style.id = STYLE_ID;
-                        style.textContent = `
-                            body {
-                                padding-left: 20px !important;
-                                padding-right: 20px !important;
-                                box-sizing: border-box !important;
-                            }
-                        `;
-                        (document.head || document.documentElement).appendChild(style);
-                    };
-
                     const findInput = () => document.querySelector('rich-textarea [contenteditable="true"], rich-textarea textarea, [contenteditable="true"], textarea');
                     const hasBg = (cs) => cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
                     const findPill = (input) => {
@@ -123,7 +108,7 @@ struct WebView: UIViewRepresentable {
                         } catch (_) {}
                     };
 
-                    const run = () => { ensureStyle(); applyComposer(); };
+                    const run = () => { applyComposer(); };
                     if (document.readyState === 'loading') {
                         document.addEventListener('DOMContentLoaded', run, { once: true });
                     } else {
