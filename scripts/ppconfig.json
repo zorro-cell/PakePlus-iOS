@@ -158,12 +158,12 @@
     "ios": {
         "name": "Gemini",
         "showName": "Gemini",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "webUrl": "https://gemini.google.com/app",
         "id": "com.zorrocell.gemini.webapp",
         "icon": "./app-icon.png",
         "desc": "Personal iOS wrapper for the Gemini website.",
-        "pubBody": "Immersive Gemini wrapper with Mobile Safari identity and Google sign-in popup handling for iOS 16.6 and TrollStore.",
+        "pubBody": "Immersive Gemini wrapper with viewport-fit cover, Mobile Safari identity and Google sign-in popup handling for iOS 16.6 and TrollStore.",
         "isHtml": false,
         "debug": false,
         "safeArea": "safe"
