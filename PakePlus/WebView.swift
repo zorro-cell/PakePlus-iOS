@@ -58,6 +58,40 @@ struct WebView: UIViewRepresentable {
         )
         configuration.userContentController.addUserScript(viewportScript)
 
+        // Small layout fixes on top of Gemini's own page: lower the composer
+        // near the home indicator and keep body text off the screen edges.
+        let layoutScript = WKUserScript(
+            source: """
+                (() => {
+                    const STYLE_ID = 'pp-gemini-layout';
+                    const ensureStyle = () => {
+                        if (document.getElementById(STYLE_ID)) return;
+                        const style = document.createElement('style');
+                        style.id = STYLE_ID;
+                        style.textContent = `
+                            body {
+                                padding-left: 10px !important;
+                                padding-right: 10px !important;
+                                box-sizing: border-box !important;
+                            }
+                            .initial-input-area {
+                                bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px)) !important;
+                            }
+                        `;
+                        (document.head || document.documentElement).appendChild(style);
+                    };
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', ensureStyle, { once: true });
+                    } else {
+                        ensureStyle();
+                    }
+                })();
+            """,
+            injectionTime: .atDocumentEnd,
+            forMainFrameOnly: true
+        )
+        configuration.userContentController.addUserScript(layoutScript)
+
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
