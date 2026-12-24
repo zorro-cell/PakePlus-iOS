@@ -26,7 +26,7 @@ struct ContentView: View {
     var body: some View {
         GeometryReader { geo in
             let safeTop = max(geo.safeAreaInsets.top, windowSafeAreaInsets.top)
-            let topInset = max(8, safeTop - 16)
+            let topInset = max(8, safeTop - 40)
 
             ZStack {
                 pageBackground

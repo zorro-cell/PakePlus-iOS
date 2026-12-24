@@ -70,21 +70,76 @@ struct WebView: UIViewRepresentable {
                         style.id = STYLE_ID;
                         style.textContent = `
                             body {
-                                padding-left: 10px !important;
-                                padding-right: 10px !important;
+                                padding-left: 20px !important;
+                                padding-right: 20px !important;
                                 box-sizing: border-box !important;
-                            }
-                            .initial-input-area {
-                                bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 16px)) !important;
                             }
                         `;
                         (document.head || document.documentElement).appendChild(style);
                     };
+
+                    const findInput = () => document.querySelector('rich-textarea [contenteditable="true"], rich-textarea textarea, [contenteditable="true"], textarea');
+                    const hasBg = (cs) => cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+                    const findPill = (input) => {
+                        let el = input;
+                        while (el && el !== document.body) {
+                            if (hasBg(getComputedStyle(el))) return el;
+                            el = el.parentElement;
+                        }
+                        return null;
+                    };
+
+                    const applyComposer = () => {
+                        try {
+                            const input = findInput();
+                            if (!input) return;
+                            const pill = findPill(input) || input;
+                            const vh = window.innerHeight;
+                            const target = vh - 18;
+                            let delta = target - pill.getBoundingClientRect().bottom;
+                            if (delta <= 2) return;
+
+                            let el = pill.parentElement;
+                            for (let i = 0; i < 5 && el && el !== document.body; i++) {
+                                const r = el.getBoundingClientRect();
+                                if (r.height > 260 || r.top < vh * 0.45) break;
+                                const cs = getComputedStyle(el);
+                                const pb = parseFloat(cs.paddingBottom) || 0;
+                                if (pb > 0) el.style.setProperty('padding-bottom', Math.max(0, pb - delta) + 'px', 'important');
+                                const mb = parseFloat(cs.marginBottom) || 0;
+                                if (mb > 0) el.style.setProperty('margin-bottom', Math.max(0, mb - delta) + 'px', 'important');
+                                el = el.parentElement;
+                            }
+                            delta = target - pill.getBoundingClientRect().bottom;
+                            if (delta <= 2) return;
+
+                            let bar = pill;
+                            while (bar.parentElement && bar.parentElement !== document.body) {
+                                const r = bar.parentElement.getBoundingClientRect();
+                                if (r.height > 260 || r.top < vh * 0.45) break;
+                                bar = bar.parentElement;
+                            }
+                            bar.style.setProperty('transform', 'translateY(' + Math.round(delta) + 'px)', 'important');
+                        } catch (_) {}
+                    };
+
+                    const run = () => { ensureStyle(); applyComposer(); };
                     if (document.readyState === 'loading') {
-                        document.addEventListener('DOMContentLoaded', ensureStyle, { once: true });
+                        document.addEventListener('DOMContentLoaded', run, { once: true });
                     } else {
-                        ensureStyle();
+                        run();
                     }
+                    setTimeout(run, 800);
+                    setTimeout(run, 2500);
+                    let scheduled = false;
+                    const schedule = () => {
+                        if (scheduled) return;
+                        scheduled = true;
+                        setTimeout(() => { scheduled = false; applyComposer(); }, 300);
+                    };
+                    try {
+                        new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+                    } catch (_) {}
                 })();
             """,
             injectionTime: .atDocumentEnd,
